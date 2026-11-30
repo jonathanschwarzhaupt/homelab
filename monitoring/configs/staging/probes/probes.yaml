@@ -18,6 +18,7 @@ spec:
       static:
         - http://actualbudget.actualbudget.svc:5006/
         - http://home-app.home-app-staging.svc:8090/
+        - http://actual-sidecar.home-app-staging.svc:8080/health
         - http://home-blog-public.home-blog.svc:4000/
         - http://home-blog-private.home-blog.svc:4000/
         - http://linkding.linkding.svc:9090/
