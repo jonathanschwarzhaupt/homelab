@@ -21,7 +21,7 @@
 
 | Probe | Module | Targets |
 | --- | --- | --- |
-| `services-http` | `http_2xx` | actualbudget, home-app, home-blog (public and private), linkding, mealie, norish, Grafana |
+| `services-http` | `http_2xx` | actualbudget, home-app, the home-app Actual sidecar, home-blog (public and private), linkding, mealie, norish, Grafana |
 | `services-http-auth` | `http_2xx_or_401` | obsidian-livesync CouchDB |
 | `services-tcp` | `tcp_connect` | gizmosql |
 
