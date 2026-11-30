@@ -1,0 +1,108 @@
+# Imports Booked Transactions into Actual Budget for the app (home-app ADR 0006).
+# Its @actual-app/api version matches the Actual server's, so it ships with the
+# app and each overlay pins it to the app's tag. Reached only through the
+# ClusterIP Service; it reaches the server at the URL entered in the app.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: actual-sidecar
+spec:
+  # Exactly one replica: it serves one request at a time, and the cache
+  # volume is ReadWriteOnce.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: actual-sidecar
+  template:
+    metadata:
+      labels:
+        app: actual-sidecar
+    spec:
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      # the image's node user; fsGroup makes the cache volume writable for it
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: actual-sidecar
+          image: ghcr.io/jonathanschwarzhaupt/home-app-actual-sidecar
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # the same value as the app's ACTUAL_SIDECAR_TOKEN
+            - name: SIDECAR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: home-app-secrets
+                  key: ACTUAL_SIDECAR_TOKEN
+          # GET /health is the only route that needs no token
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+          # it loads one budget at a time; tune the limit from real usage
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            # Actual's local budget cache (ACTUAL_DATA_DIR); holds no secrets
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: actual-sidecar-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: actual-sidecar
+spec:
+  selector:
+    app: actual-sidecar
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+# the storage class allows expansion: raise the size to grow in place
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: actual-sidecar-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: synology-csi-iscsi-retain
+  resources:
+    requests:
+      storage: 1Gi

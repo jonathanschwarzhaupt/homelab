@@ -23,7 +23,8 @@ spec:
     numerical:
       order: asc
 ---
-# Commits the new tag into this overlay's kustomization.yaml on main.
+# Commits the new tag of the app and the Actual sidecar into this overlay's
+# kustomization.yaml on main.
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageUpdateAutomation
 metadata:
