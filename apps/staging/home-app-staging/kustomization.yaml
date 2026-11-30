@@ -16,4 +16,4 @@ configMapGenerator:
       - config.env
 images:
   - name: ghcr.io/jonathanschwarzhaupt/home-app
-    newTag: main-20261129173552-8f2b2dc # {"$imagepolicy": "home-app-staging:home-app:tag"}
+    newTag: main-20261130063958-fd95808 # {"$imagepolicy": "home-app-staging:home-app:tag"}
