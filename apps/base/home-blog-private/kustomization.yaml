@@ -12,3 +12,12 @@ patches:
     target:
       kind: Service
       name: home-blog
+
+# Staging runs the release candidates CI builds for every home-blog PR into
+# main. Flux sets both tags from one ImagePolicy, so the app and its
+# migrations always move together (apps/staging/home-blog/image-automation.yaml).
+images:
+  - name: ghcr.io/jonathanschwarzhaupt/home-blog
+    newTag: 0.5.0-rc.13.27c485b # {"$imagepolicy": "home-blog:home-blog-rc:tag"}
+  - name: ghcr.io/jonathanschwarzhaupt/home-blog-migrate
+    newTag: 0.5.0-rc.13.27c485b # {"$imagepolicy": "home-blog:home-blog-rc:tag"}

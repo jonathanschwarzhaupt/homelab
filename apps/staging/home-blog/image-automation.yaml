@@ -1,0 +1,57 @@
+# CI pushes home-blog first and home-blog-migrate last, so a tag seen here
+# already exists for both images.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: home-blog-migrate
+spec:
+  image: ghcr.io/jonathanschwarzhaupt/home-blog-migrate
+  interval: 1m
+---
+# Release candidates are <X.Y.Z>-rc.<run>.<sha7>, <run> being the CI run
+# number. The newest build wins, even when it is for a lower version than an
+# rc of another open PR. Release tags (vX.Y.Z) never match.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: home-blog-rc
+spec:
+  imageRepositoryRef:
+    name: home-blog-migrate
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+-rc\.(?P<run>[0-9]+)\.[0-9a-f]{7}$'
+    extract: '$run'
+  policy:
+    numerical:
+      order: asc
+---
+# Commits the new rc tag into the home-blog-private kustomization.yaml on main.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: home-blog-private
+spec:
+  interval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        chore(home-blog-private): update image
+
+        {{ range .Changed.Changes -}}
+        - {{ .OldValue }} -> {{ .NewValue }}
+        {{ end -}}
+    push:
+      branch: main
+  update:
+    path: ./apps/base/home-blog-private
+    strategy: Setters
