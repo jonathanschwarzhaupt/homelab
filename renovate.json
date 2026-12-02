@@ -6,15 +6,9 @@
   },
   "packageRules": [
     {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": [
-        "ghcr.io/jonathanschwarzhaupt/home-blog",
-        "ghcr.io/jonathanschwarzhaupt/home-blog-migrate"
-      ],
-      "matchFileNames": ["apps/base/home-blog-private/private-deployment.yaml"],
-      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-rc\\.(?<build>\\d+)\\.[0-9a-f]+$",
-      "automerge": true,
-      "automergeType": "branch"
+      "description": "Flux image automation sets the home-blog-private rc tags (apps/staging/home-blog/image-automation.yaml)",
+      "matchFileNames": ["apps/base/home-blog-private/**"],
+      "enabled": false
     },
     {
       "description": "Obscura tags carry a Norish build number (0.2.5-norish.1) that the default versioning treats as a fixed suffix",
