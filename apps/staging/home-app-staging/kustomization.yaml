@@ -18,6 +18,6 @@ configMapGenerator:
 # match the app's, so one ImagePolicy sets both.
 images:
   - name: ghcr.io/jonathanschwarzhaupt/home-app
-    newTag: main-20261209160941-36d3c68 # {"$imagepolicy": "home-app-staging:home-app:tag"}
+    newTag: main-20261209171936-0103e82 # {"$imagepolicy": "home-app-staging:home-app:tag"}
   - name: ghcr.io/jonathanschwarzhaupt/home-app-actual-sidecar
-    newTag: main-20261209160941-36d3c68 # {"$imagepolicy": "home-app-staging:home-app:tag"}
+    newTag: main-20261209171936-0103e82 # {"$imagepolicy": "home-app-staging:home-app:tag"}
