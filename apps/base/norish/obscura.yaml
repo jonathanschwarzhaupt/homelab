@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: obscura
-          image: norishapp/obscura:0.2.5-norish.1
+          image: norishapp/obscura:0.2.7-norish.1
           ports:
             - name: cdp
               containerPort: 9222
