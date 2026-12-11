@@ -15,6 +15,6 @@ patches:
 # migrations always move together (apps/staging/home-blog/image-automation.yaml).
 images:
   - name: ghcr.io/jonathanschwarzhaupt/home-blog
-    newTag: 0.6.0-rc.32.7f17fdb # {"$imagepolicy": "home-blog:home-blog-rc:tag"}
+    newTag: 0.6.0-rc.33.63db846 # {"$imagepolicy": "home-blog:home-blog-rc:tag"}
   - name: ghcr.io/jonathanschwarzhaupt/home-blog-migrate
-    newTag: 0.6.0-rc.32.7f17fdb # {"$imagepolicy": "home-blog:home-blog-rc:tag"}
+    newTag: 0.6.0-rc.33.63db846 # {"$imagepolicy": "home-blog:home-blog-rc:tag"}
