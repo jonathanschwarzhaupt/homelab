@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: norish
-          image: norishapp/norish:v0.26.1-beta
+          image: norishapp/norish:v0.28.0-beta
           ports:
             - name: http
               containerPort: 3000
