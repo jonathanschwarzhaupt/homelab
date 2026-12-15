@@ -6,6 +6,8 @@ resources:
   - ../../base/home-app
   - secrets.yaml
   - database.yaml
+  - objectstore.yaml
+  - scheduled-backup.yaml
   - podmonitor-db.yaml
   - ingress.yaml
   - image-automation.yaml
