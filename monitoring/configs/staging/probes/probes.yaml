@@ -21,8 +21,8 @@ spec:
         - http://actual-sidecar.home-app-staging.svc:8080/health
         - http://home-blog-public.home-blog.svc:4000/
         - http://home-blog-private.home-blog.svc:4000/
-        - http://linkding.linkding.svc:9090/
-        - http://mealie.mealie.svc:9000/
+        # - http://linkding.linkding.svc:9090/
+        # - http://mealie.mealie.svc:9000/
         - http://norish.norish.svc:3000/
         - http://kube-prometheus-stack-grafana.monitoring.svc/api/health
 ---

@@ -21,7 +21,7 @@
 
 | Probe | Module | Targets |
 | --- | --- | --- |
-| `services-http` | `http_2xx` | actualbudget, home-app, the home-app Actual sidecar, home-blog (public and private), linkding, mealie, norish, Grafana |
+| `services-http` | `http_2xx` | actualbudget, home-app, the home-app Actual sidecar, home-blog (public and private), norish, Grafana |
 | `services-http-auth` | `http_2xx_or_401` | obsidian-livesync CouchDB |
 | `services-tcp` | `tcp_connect` | gizmosql |
 
@@ -71,7 +71,7 @@
 
 ```sh
 kubectl -n monitoring port-forward svc/blackbox-exporter 9115
-curl 'http://localhost:9115/probe?module=http_2xx&target=http://mealie.mealie.svc:9000/&debug=true'
+curl 'http://localhost:9115/probe?module=http_2xx&target=http://norish.norish.svc:3000/&debug=true'
 ```
 
 - `debug=true` shows each step of the probe.
