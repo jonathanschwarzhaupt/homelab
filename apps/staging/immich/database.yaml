@@ -1,0 +1,56 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-db
+spec:
+  # single node cluster: more instances would add no availability
+  instances: 1
+  # CNPG image with VectorChord built in. The chart's example loads it as an
+  # image volume, which needs a newer Kubernetes than this cluster runs.
+  # Immich v3.4 accepts VectorChord >= 0.3, < 2.0.
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:17.11-1.1.1
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "100m"
+    # Immich's documented minimum when a limit is set
+    limits:
+      memory: "2Gi"
+
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
+        - CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+
+  # Immich's own database dumps and its extension updates need a superuser.
+  # Nothing else uses this cluster.
+  managed:
+    roles:
+      - name: immich
+        ensure: present
+        login: true
+        superuser: true
+
+  # the storage class allows expansion: raise the size to grow in place
+  storage:
+    size: 5Gi
+    storageClass: synology-csi-iscsi-retain
+
+  # Recovery reads WAL from the Azure archive, so keep little of it locally.
+  # CNPG's default wal_keep_size (512MB) only serves replicas.
+  postgresql:
+    shared_preload_libraries:
+      - "vchord.so"
+    parameters:
+      shared_buffers: "512MB"
+      wal_keep_size: "64MB"
+      max_wal_size: "512MB"
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: immich-objectstore

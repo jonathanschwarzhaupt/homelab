@@ -1,0 +1,125 @@
+# The staging overlay provides the immich-library PVC, the immich-db cluster
+# (which generates the immich-db-app Secret) and the ingress.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: immich
+spec:
+  interval: 30m
+  # the first install waits for the database and large image pulls
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: immich
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    strategy:
+      name: RetryOnFailure
+  values:
+    # applied to every component
+    defaultPodOptions:
+      enableServiceLinks: false
+    controllers:
+      main:
+        containers:
+          main:
+            image:
+              # The chart lags behind Immich releases, so the version is pinned
+              # here. Read the release notes before raising it.
+              tag: v3.4.2
+
+    immich:
+      # immich.configuration stays unset: it would lock the settings in the UI
+      metrics:
+        enabled: true
+      persistence:
+        library:
+          existingClaim: immich-library
+
+    server:
+      defaultPodOptions:
+        # the NAS maps every NFS user to admin, so root is not needed
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1024
+          runAsGroup: 100
+          seccompProfile:
+            type: RuntimeDefault
+      controllers:
+        main:
+          containers:
+            main:
+              env:
+                # Immich's cron schedules, including the database dump, use this
+                TZ: Europe/Berlin
+                DB_HOSTNAME:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-db-app
+                      key: host
+                DB_USERNAME:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-db-app
+                      key: username
+                DB_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-db-app
+                      key: password
+                DB_DATABASE_NAME:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-db-app
+                      key: dbname
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 1Gi
+                limits:
+                  memory: 3Gi
+      serviceMonitor:
+        main:
+          # this is required so the service monitor is picked up
+          labels:
+            release: kube-prometheus-stack
+
+    machine-learning:
+      controllers:
+        main:
+          containers:
+            main:
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 512Mi
+                # raise this if imports get the pod OOMKilled
+                limits:
+                  memory: 3Gi
+      persistence:
+        # downloaded models only, so the node's own disk is enough
+        cache:
+          type: persistentVolumeClaim
+          size: 10Gi
+          accessMode: ReadWriteOnce
+          storageClass: local-path
+
+    # only holds job queues, which can be started again from the admin UI
+    valkey:
+      enabled: true
+      controllers:
+        main:
+          containers:
+            main:
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 32Mi
+                limits:
+                  memory: 256Mi

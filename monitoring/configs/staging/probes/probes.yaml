@@ -24,6 +24,7 @@ spec:
         # - http://linkding.linkding.svc:9090/
         # - http://mealie.mealie.svc:9000/
         - http://norish.norish.svc:3000/
+        - http://immich-server.immich.svc:2283/api/server/ping
         - http://kube-prometheus-stack-grafana.monitoring.svc/api/health
 ---
 apiVersion: monitoring.coreos.com/v1

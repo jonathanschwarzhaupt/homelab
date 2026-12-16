@@ -10,5 +10,6 @@ resources:
   - home-blog
   - home-app-staging
   - norish
+  - immich
   # - home-finance
   # - airflow

@@ -1,0 +1,40 @@
+# Photos live in the NAS shared folder "immich" instead of a synology-csi
+# volume: Volume 1 has the space, and Hyper Backup copies shared folders to
+# Azure but not iSCSI LUNs. The folder needs an NFS rule for the node.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-library
+spec:
+  # required by the API, not enforced for NFS: the volume's free space counts
+  capacity:
+    storage: 150Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: immich
+    name: immich-library
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - timeo=600
+    - retrans=2
+  nfs:
+    server: 192.168.178.74
+    path: /volume1/immich
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-library
+spec:
+  accessModes:
+    - ReadWriteMany
+  # empty, so no storage class provisions a volume for it
+  storageClassName: ""
+  volumeName: immich-library
+  resources:
+    requests:
+      storage: 150Gi
