@@ -25,6 +25,7 @@ spec:
         # - http://mealie.mealie.svc:9000/
         - http://norish.norish.svc:3000/
         - http://immich-server.immich.svc:2283/api/server/ping
+        - http://paperless.paperless.svc:8000/accounts/login/
         - http://kube-prometheus-stack-grafana.monitoring.svc/api/health
 ---
 apiVersion: monitoring.coreos.com/v1

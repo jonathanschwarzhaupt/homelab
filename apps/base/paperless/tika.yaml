@@ -1,0 +1,62 @@
+# Extracts the text of Office files and emails.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tika
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tika
+  template:
+    metadata:
+      labels:
+        app: tika
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        # the image's own user
+        runAsUser: 35002
+        runAsGroup: 35002
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tika
+          image: apache/tika:3.3.1.0
+          ports:
+            - name: http
+              containerPort: 9998
+          readinessProbe:
+            httpGet:
+              path: /version
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 25m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tika
+spec:
+  selector:
+    app: tika
+  ports:
+    - name: http
+      port: 9998
+      targetPort: http

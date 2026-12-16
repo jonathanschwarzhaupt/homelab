@@ -1,0 +1,14 @@
+# Search index, classifier and logs. Paperless can rebuild them, so this volume
+# has no off-site backup.
+# the storage class allows expansion: raise the size to grow in place
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: synology-csi-iscsi-retain
+  resources:
+    requests:
+      storage: 2Gi

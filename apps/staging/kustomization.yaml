@@ -11,5 +11,6 @@ resources:
   - home-app-staging
   - norish
   - immich
+  - paperless
   # - home-finance
   # - airflow

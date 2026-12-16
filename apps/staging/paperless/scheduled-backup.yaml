@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: paperless-db-backup
+spec:
+  cluster:
+    name: paperless-db
+  # 23:00 UTC is 00:00 or 01:00 local time, before Hyper Backup copies the
+  # documents at 02:00.
+  schedule: "0 0 23 * * *"
+  backupOwnerReference: cluster
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

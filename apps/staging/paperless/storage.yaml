@@ -1,0 +1,79 @@
+# Documents and the inbox live in NAS shared folders instead of synology-csi
+# volumes: Volume 1 has the space, Synology Drive can sync the inbox, and Hyper
+# Backup copies shared folders to Azure but not iSCSI LUNs.
+# Each folder needs an NFS rule for the node.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-media
+spec:
+  # required by the API, not enforced for NFS: the volume's free space counts
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: paperless
+    name: paperless-media
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - timeo=600
+    - retrans=2
+  nfs:
+    server: 192.168.178.74
+    path: /volume1/paperless-media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-media
+spec:
+  accessModes:
+    - ReadWriteMany
+  # empty, so no storage class provisions a volume for it
+  storageClassName: ""
+  volumeName: paperless-media
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-inbox
+spec:
+  # required by the API, not enforced for NFS: the volume's free space counts
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: paperless
+    name: paperless-inbox
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - timeo=600
+    - retrans=2
+  nfs:
+    server: 192.168.178.74
+    path: /volume1/paperless-inbox
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-inbox
+spec:
+  accessModes:
+    - ReadWriteMany
+  # empty, so no storage class provisions a volume for it
+  storageClassName: ""
+  volumeName: paperless-inbox
+  resources:
+    requests:
+      storage: 10Gi
