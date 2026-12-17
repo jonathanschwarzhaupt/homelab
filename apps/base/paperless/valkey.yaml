@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: valkey
-          image: valkey/valkey:9.0.7
+          image: valkey/valkey:9.2.2
           # no snapshots
           args: ["valkey-server", "--save", "", "--appendonly", "no"]
           ports:
