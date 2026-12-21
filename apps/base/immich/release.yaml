@@ -28,7 +28,7 @@ spec:
             image:
               # The chart lags behind Immich releases, so the version is pinned
               # here. Read the release notes before raising it.
-              tag: v3.4.2
+              tag: v4.0.0
 
     immich:
       # immich.configuration stays unset: it would lock the settings in the UI

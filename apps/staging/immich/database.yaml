@@ -7,7 +7,7 @@ spec:
   instances: 1
   # CNPG image with VectorChord built in. The chart's example loads it as an
   # image volume, which needs a newer Kubernetes than this cluster runs.
-  # Immich v3.4 accepts VectorChord >= 0.3, < 2.0.
+  # Immich v4 accepts VectorChord >= 0.3, < 2.0 and Postgres >= 14, < 20.
   imageName: ghcr.io/tensorchord/cloudnative-vectorchord:17.11-1.1.1
   resources:
     requests:
